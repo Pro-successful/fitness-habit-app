@@ -1,0 +1,277 @@
+JavaScript
+
+
+
+
+import React, { useState, useEffect } from 'react';
+import { 
+  Flame, 
+  Trophy, 
+  Calendar, 
+  Plus, 
+  CheckCircle2, 
+  Dumbbell, 
+  TrendingUp, 
+  Sparkles, 
+  Heart, 
+  ChevronRight,
+  ShieldAlert,
+  Zap
+} from 'lucide-react';
+
+export default function FitnessHabitApp() {
+  // State for user habits & tracking
+  const [streak, setStreak] = useState(14);
+  const [weeklyGoal, setWeeklyGoal] = useState(4); // 4 active days/week goal
+  const [completedThisWeek, setCompletedThisWeek] = useState(3);
+  const [todayLogged, setTodayLogged] = useState(false);
+  const [selectedWorkout, setSelectedWorkout] = useState(null);
+  
+  // Quick workout log options (designed for low friction)
+  const quickWorkouts = [
+    { id: '1', title: '15-Min Energy Walk', category: 'Cardio', duration: '15m', intensity: 'Light', points: 50, color: 'bg-emerald-500/10 text-emerald-600 border-emerald-200' },
+    { id: '2', title: 'Full Body HIIT', category: 'Strength', duration: '20m', intensity: 'High', points: 100, color: 'bg-amber-500/10 text-amber-600 border-amber-200' },
+    { id: '3', title: 'Core & Mobility', category: 'Flexibility', duration: '10m', intensity: 'Moderate', points: 40, color: 'bg-blue-500/10 text-blue-600 border-blue-200' },
+    { id: '4', title: 'Quick Run', category: 'Cardio', duration: '25m', intensity: 'High', points: 120, color: 'bg-purple-500/10 text-purple-600 border-purple-200' }
+  ];
+
+  // Recent activity history
+  const [history, setHistory] = useState([
+    { id: 'h1', date: 'Yesterday', title: '15-Min Energy Walk', category: 'Cardio', duration: '15m' },
+    { id: 'h2', date: '2 days ago', title: 'Full Body HIIT', category: 'Strength', duration: '20m' },
+    { id: 'h3', date: '4 days ago', title: 'Core & Mobility', category: 'Flexibility', duration: '10m' },
+  ]);
+
+  const handleLogWorkout = (workout) => {
+    if (todayLogged) return;
+    
+    setTodayLogged(true);
+    setStreak(prev => prev + 1);
+    setCompletedThisWeek(prev => Math.min(prev + 1, 7));
+    setHistory([
+      { id: Date.now().toString(), date: 'Today', title: workout.title, category: workout.category, duration: workout.duration },
+      ...history
+    ]);
+    setSelectedWorkout(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex justify-center items-center p-0 sm:p-4 font-sans">
+      {/* Mobile Shell Frame */}
+      <div className="w-full max-w-md bg-slate-900 min-h-screen sm:min-h-[844px] sm:rounded-[40px] shadow-2xl border border-slate-800 flex flex-col justify-between overflow-hidden relative">
+        
+        {/* Top Header */}
+        <header className="p-6 pb-4 pt-8 bg-gradient-to-b from-slate-900 via-slate-900 to-transparent z-10">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <p className="text-xs uppercase tracking-wider text-slate-400 font-semibold">Welcome Back</p>
+              <h1 className="text-2xl font-extrabold text-white">Alex Morgan</h1>
+            </div>
+            {/* Streak Badge (Psychological Reinforcement) */}
+            <div className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-full">
+              <Flame className="w-5 h-5 text-amber-500 fill-amber-500 animate-pulse" />
+              <span className="text-sm font-bold text-amber-400">{streak} Day Streak</span>
+            </div>
+          </div>
+
+          {/* Flexible Habit Progress Card */}
+          <div className="bg-gradient-to-br from-indigo-900/40 to-slate-800/60 border border-indigo-500/20 rounded-2xl p-4 backdrop-blur-sm">
+            <div className="flex justify-between items-center mb-2">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-indigo-400" />
+                <span className="text-xs font-semibold text-slate-300">Weekly Consistency Goal</span>
+              </div>
+              <span className="text-xs font-bold text-indigo-300">{completedThisWeek} / {weeklyGoal} Days</span>
+            </div>
+            
+            {/* Weekly Days Visual Indicator */}
+            <div className="grid grid-cols-7 gap-1.5 mt-3">
+              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => {
+                const isCompleted = idx < completedThisWeek;
+                const isToday = idx === completedThisWeek && !todayLogged;
+                return (
+                  <div key={idx} className="flex flex-col items-center gap-1">
+                    <div className={`w-full h-8 rounded-lg flex items-center justify-center text-xs font-bold transition-all ${
+                      isCompleted 
+                        ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' 
+                        : isToday 
+                        ? 'bg-slate-800 border-2 border-indigo-400 text-indigo-300 animate-pulse' 
+                        : 'bg-slate-800/50 text-slate-500'
+                    }`}>
+                      {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : day}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="px-6 flex-1 overflow-y-auto space-y-6 pb-24">
+          
+          {/* Status / Call to Action */}
+          <div>
+            <h2 className="text-lg font-bold text-slate-200 mb-3 flex items-center gap-2">
+              <Zap className="w-5 h-5 text-amber-400" />
+              Today's Focus
+            </h2>
+
+            {todayLogged ? (
+              <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-5 flex items-center gap-4">
+                <div className="w-12 h-12 bg-emerald-500/20 rounded-full flex items-center justify-center text-emerald-400 shrink-0">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-emerald-200">Habit Logged for Today!</h3>
+                  <p className="text-xs text-emerald-400/80 mt-0.5">Great job building momentum. Rest & recover!</p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-r from-slate-800 to-slate-800/50 border border-slate-700/50 rounded-2xl p-5">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-xs font-medium text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-md border border-amber-400/20">
+                    Low Friction Action
+                  </span>
+                  <span className="text-xs text-slate-400">Aim for ~15 min</span>
+                </div>
+                <h3 className="text-base font-bold text-white mb-1">Keep the momentum alive</h3>
+                <p className="text-xs text-slate-400 mb-4">Even 10 minutes of light movement preserves your habit loop.</p>
+                
+                <button 
+                  onClick={() => setSelectedWorkout(quickWorkouts[0])}
+                  className="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] transition text-white text-sm font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25"
+                >
+                  <Plus className="w-4 h-4" /> Quick Log Movement
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Micro Workout Options */}
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <h2 className="text-lg font-bold text-slate-200">Suggested Micro-Habits</h2>
+              <span className="text-xs text-indigo-400 hover:underline cursor-pointer">View All</span>
+            </div>
+
+            <div className="space-y-2.5">
+              {quickWorkouts.map((item) => (
+                <div 
+                  key={item.id}
+                  onClick={() => !todayLogged && setSelectedWorkout(item)}
+                  className={`p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
+                    todayLogged 
+                      ? 'bg-slate-800/20 border-slate-800/40 opacity-50 cursor-not-allowed' 
+                      : 'bg-slate-800/40 border-slate-800 hover:border-slate-700 hover:bg-slate-800/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`p-2.5 rounded-xl border ${item.color}`}>
+                      <Dumbbell className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-semibold text-white">{item.title}</h4>
+                      <p className="text-xs text-slate-400">{item.duration} • {item.category}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-500" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Activity Log */}
+          <div>
+            <h2 className="text-lg font-bold text-slate-200 mb-3 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-indigo-400" />
+              Recent Consistency
+            </h2>
+            <div className="bg-slate-800/30 rounded-2xl border border-slate-800/60 p-4 space-y-3">
+              {history.map((entry) => (
+                <div key={entry.id} className="flex justify-between items-center border-b border-slate-800/50 pb-2.5 last:border-0 last:pb-0">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-300">{entry.title}</p>
+                    <p className="text-[10px] text-slate-500">{entry.category} • {entry.duration}</p>
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded">
+                    {entry.date}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </main>
+
+        {/* Workout Modal Confirmation */}
+        {selectedWorkout && (
+          <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md z-30 flex items-end sm:items-center justify-center p-4">
+            <div className="bg-slate-900 border border-slate-800 w-full rounded-3xl p-6 space-y-5 animate-in slide-in-from-bottom duration-200">
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Log Movement</span>
+                  <h3 className="text-xl font-bold text-white mt-1">{selectedWorkout.title}</h3>
+                </div>
+                <button 
+                  onClick={() => setSelectedWorkout(null)}
+                  className="text-slate-400 hover:text-white text-sm bg-slate-800 px-3 py-1 rounded-full"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
+                  <p className="text-[10px] text-slate-400">Duration</p>
+                  <p className="text-sm font-bold text-slate-200">{selectedWorkout.duration}</p>
+                </div>
+                <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-800">
+                  <p className="text-[10px] text-slate-400">Intensity</p>
+                  <p className="text-sm font-bold text-slate-200">{selectedWorkout.intensity}</p>
+                </div>
+              </div>
+
+              <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 flex items-center gap-2 text-indigo-300 text-xs">
+                <Sparkles className="w-4 h-4 shrink-0 text-indigo-400" />
+                <span>Completing this maintains your {streak}-day momentum streak!</span>
+              </div>
+
+              <div className="flex gap-3">
+                <button 
+                  onClick={() => setSelectedWorkout(null)}
+                  className="flex-1 py-3 text-sm font-semibold text-slate-400 bg-slate-800 hover:bg-slate-700 rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button 
+                  onClick={() => handleLogWorkout(selectedWorkout)}
+                  className="flex-1 py-3 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2"
+                >
+                  <CheckCircle2 className="w-4 h-4" /> Confirm & Log
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Navigation */}
+        <nav className="absolute bottom-0 left-0 right-0 bg-slate-900/90 backdrop-blur-lg border-t border-slate-800/80 px-8 py-3 flex justify-between items-center z-20">
+          <button className="flex flex-col items-center gap-1 text-indigo-400">
+            <Flame className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Habit</span>
+          </button>
+          <button className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition">
+            <Calendar className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Plan</span>
+          </button>
+          <button className="flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 transition">
+            <Trophy className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Badges</span>
+          </button>
+        </nav>
+
+      </div>
+    </div>
+  );
+}
